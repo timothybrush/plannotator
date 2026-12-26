@@ -656,10 +656,10 @@ export function useInboxNotifications(options: {
     // one when an answer arrives, or take a new question from the tab in front.
     const keys = unseen.map((d) => d.id);
     if (!keys.length || (!front && tabsRef.current.otherInFront?.())) {
-      // With an Inbox tab in front, an answer closes the notice instead of raising a smaller count, and only that tab updates its own.
+      // With an Inbox tab in front, that tab alone tells what is new; an answer closes the notice instead of raising a smaller count.
       if (front || tabsRef.current.otherInFront?.()) {
-        if (next.count < before.count) return closeQueueNotice();
-        if (!front) return;
+        if (next.count < before.count) closeQueueNotice();
+        return;
       }
       if (queueNotice.current && before.count !== next.count) show(false);
       return;
