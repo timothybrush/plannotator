@@ -111,7 +111,7 @@ export function readProcessBirth(pid: number): ProcessBirth | null {
       const fields = stat.slice(stat.lastIndexOf(")") + 2).split(" ");
       return /^\d+$/.test(fields[19] ?? "") ? { born: fields[19]!, command: readFileSync(`/proc/${pid}/cmdline`, "utf8").replaceAll("\0", " ").trim(), zombie: fields[0] === "Z" } : null;
     }
-    const { status, stdout } = spawnSync("ps", ["-ww", "-o", "stat=", "-o", "lstart=", "-o", "args=", "-p", String(pid)], { encoding: "utf8", env: { ...process.env, LC_ALL: "C", TZ: "UTC" }, timeout: 5_000 });
+    const { status, stdout } = spawnSync("ps", ["-ww", "-o", "stat=", "-o", "lstart=", "-o", "args=", "-p", String(pid)], { encoding: "utf8", env: { ...process.env, LC_ALL: "C", TZ: "UTC" }, timeout: 5_000, windowsHide: true });
     const match = status === 0 ? /^\s*(\S+)\s+(\S+\s+\S+\s+\d+\s+[\d:]+\s+\d{4})\s+(.*)/.exec(stdout) : null;
     return match && { born: match[2]!, command: match[3]!.trim(), zombie: match[1]!.startsWith("Z") };
   } catch {
