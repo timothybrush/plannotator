@@ -653,13 +653,13 @@ test('an agent archives a snoozed thread, the time passes, the person unarchives
   await close(page);
 });
 
-for (const wide of [false, true]) test(`open at the return on a ${wide ? 'computer' : 'phone'} in WebKit, scrolled by hand to the middle of a message: its words do not move`, async () => {
+for (const wide of [false, true]) for (const alone of [false, true]) test(`open at the return on a ${wide ? 'computer' : 'phone'} in WebKit, scrolled by hand to the middle of ${alone ? 'the only message' : 'a message'}: its words do not move`, async () => {
   test.setTimeout(120_000);
   const browser = await webkit.launch({ args: [] });
   const context = await browser.newContext({ ...(wide ? { viewport: { width: 1440, height: 700 } } : devices['iPhone 15']), colorScheme: 'light' });
   const page = await context.newPage();
   try {
-    const t = await thread(['The rollout plan is ready.', LONG]);
+    const t = await thread(alone ? [LONG] : ['The rollout plan is ready.', LONG]);
     await page.goto(`${world.url}/#thread=${t.id}`);
     await expect(page.locator('section.ib-pane')).toBeVisible();
     await snooze(t.id, 6000);
