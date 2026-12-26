@@ -95,6 +95,15 @@ bun scripts/inbox-perf/seed.ts --preset steady --launched 0.3 --out /tmp/inbox-p
 bun scripts/inbox-perf/list-rows.ts --root /tmp/inbox-perf/steady --repo <checkout> --label main
 ```
 
+### Every form of read_thread
+
+`read-thread.ts` times each form of the agents' `read_thread` call over HTTP, each against an Inbox and a copy of its own, and prints a hash of its answers to compare two checkouts over one seed (`ghost thread, full` carries times of the run, so its hash moves). Results: `scripts/inbox-bench/results/2026-12-26-read-thread.md`.
+
+```sh
+bun scripts/inbox-perf/seed.ts --preset lopsided --out /tmp/inbox-perf/lopsided
+bun scripts/inbox-perf/read-thread.ts --root /tmp/inbox-perf/lopsided --repo <checkout>
+```
+
 ### The delivery timer
 
 `delivery-timer.ts` measures the once-a-second `timer:delivery` on an Inbox with 423 started agents: most ended long ago, 24 live (half at work, their transcripts growing), two in three Claude Code ones in Rex, 43 in threads of 300 messages or more, about 30 threads with answered permission questions, 1,340 other threads. It makes the world once (`--world`), serves a copy of it from `--repo` with one window listening, and prints each part's ms a run from the health answer's `timers`. `--change`: an agent also writes once a second. Results: `scripts/inbox-bench/results/2026-12-22-delivery-timer.md`.
