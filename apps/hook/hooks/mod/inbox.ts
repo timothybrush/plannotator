@@ -2719,13 +2719,13 @@ export class InboxLink {
     entry.unreadable = undefined
     const dir = this.claimDir(id)
     const [, pid = '', words] = /^(\d+)\n([\s\S]*)$/.exec(inTurn) ?? []
-    // Another process has it, or one ended half way through taking it: after a minute the person is told.
+    // Another process has it, or one ended half way through taking it: not waited for after a minute.
     const waitOn = (): boolean => now - (entry.missingSince ??= now) < INBOX_UNDELIVERED_AFTER_MS
     const takeOver = async (mine = '') => (await this.script(inboxTakeOverArgv(dir, pid, mine)).catch(() => null))?.exitCode ?? null
     if (rows.some((text) => namesReply(text, id) && !text.includes(INBOX_OWN_WORDS_NOTE_LEAD))) {
       const mine = (await this.options.hostPid?.().catch(() => null)) ?? null
       await this.host.writeFile(`${dir}/alive`, String(now)).catch(() => undefined)
-      if (mine !== null && (await takeOver(String(mine))) === INBOX_CLAIM_EXIT.lost) return waitOn()
+      if (mine !== null && (await takeOver(String(mine))) === INBOX_CLAIM_EXIT.lost && waitOn()) return true
       this.elsewhere.delete(id)
       this.settled.add(id)
       this.held.add(id)
